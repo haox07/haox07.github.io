@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>光学黑灯实验室 / 黑灯工厂 · 交互式演示</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #0f172a; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; }
+    .slide { display: none; width: 100vw; height: 100vh; border: none; }
+    .slide.active { display: block; }
+    
+    /* 底部悬浮控制栏（鼠标移到底部自动浮现，平时半透明不遮挡交互） */
+    .nav-bar {
+      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+      display: flex; align-items: center; gap: 8px; padding: 8px 14px;
+      background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4); z-index: 9999;
+      opacity: 0.35; transition: opacity 0.25s ease;
+    }
+    .nav-bar:hover { opacity: 1; }
+    .nav-btn {
+      background: transparent; color: #cbd5e1; border: none; padding: 6px 14px;
+      border-radius: 999px; font-size: 13px; cursor: pointer; transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .nav-btn:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+    .nav-btn.active { background: #3b82f6; color: #fff; font-weight: 600; }
+    .divider { width: 1px; height: 16px; background: rgba(255, 255, 255, 0.2); }
+  </style>
+</head>
+<body>
+
+  <!-- 4 个交互页面按需加载（保持独立状态，切换不重置操作） -->
+  <iframe class="slide active" src="https://haox07.github.io/overview.html"></iframe>
+  <iframe class="slide" src="https://haox07.github.io/milestone.html"></iframe>
+  <iframe class="slide" src="https://haox07.github.io/firstyear.html"></iframe>
+  <iframe class="slide" src="https://haox07.github.io/budget.html"></iframe>
+
+  <!-- 悬浮切换胶囊 -->
+  <div class="nav-bar">
+    <button class="nav-btn" onclick="go(current - 1)" title="上一页 (←)">◀</button>
+    <div class="divider"></div>
+    <button class="nav-btn active" onclick="go(0)">1. 系统架构总览</button>
+    <button class="nav-btn" onclick="go(1)">2. 十年路线与沙箱</button>
+    <button class="nav-btn" onclick="go(2)">3. 首年季度计划</button>
+    <button class="nav-btn" onclick="go(3)">4. 预算动态测算</button>
+    <div class="divider"></div>
+    <button class="nav-btn" onclick="go(current + 1)" title="下一页 (→)">▶</button>
+    <button class="nav-btn" onclick="toggleFull()" title="全屏切换">⛶</button>
+  </div>
+
+  <script>
+    const slides = document.querySelectorAll('.slide');
+    const btns = document.querySelectorAll('.nav-bar .nav-btn');
+    let current = 0;
+
+    function go(idx) {
+      if (idx < 0 || idx >= slides.length) return;
+      slides[current].classList.remove('active');
+      btns[current + 1].classList.remove('active');
+      current = idx;
+      slides[current].classList.add('active');
+      btns[current + 1].classList.add('active');
+    }
+
+    function toggleFull() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen();
+      }
+    }
+
+    // 支持键盘左右方向键 / 数字键 1-4 快速翻页
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'PageDown') go(current + 1);
+      if (e.key === 'ArrowLeft' || e.key === 'PageUp') go(current - 1);
+      if (['1', '2', '3', '4'].includes(e.key)) go(Number(e.key) - 1);
+    });
+  </script>
+</body>
+</html>
