@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>光学黑灯实验室工具箱 · 第 1 年（Q1–Q4）季度执行计划与门禁面板</title>
+  <style>
+    :root {
+      --bg-primary: #0b101b;
+      --bg-secondary: #121928;
+      --bg-card: #172033;
+      --bg-card-hover: #1e2a44;
+      --border-color: #293652;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-blue: #38bdf8;
+      --accent-indigo: #818cf8;
+      --accent-emerald: #34d399;
+      --accent-amber: #fbbf24;
+      --accent-rose: #fb7185;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-color);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .title-group h1 {
+      font-size: 17px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .title-group h1 .badge {
+      font-size: 11px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent-blue);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 500;
+    }
+
+    .title-group p {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin-top: 3px;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .control-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .segmented {
+      display: flex;
+      background: var(--bg-primary);
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      gap: 2px;
+    }
+
+    button {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    button:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    button.active {
+      background: #2563eb;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.4);
+    }
+
+    main {
+      max-width: 1360px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px 24px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Quarter Stepper */
+    .quarter-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .q-tab {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 14px 16px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .q-tab:hover {
+      background: var(--bg-card-hover);
+      transform: translateY(-2px);
+    }
+
+    .q-tab.active {
+      background: #1a2742;
+      border-color: var(--accent-blue);
+      box-shadow: 0 6px 20px rgba(56, 189, 248, 0.18);
+    }
+
+    .q-tab .top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .q-tab .q-id {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .q-tab .q-months {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .q-tab .q-theme {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .q-tab .q-meta {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* KPI Row */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .kpi-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 14px 18px;
+    }
+
+    .kpi-card .kpi-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .kpi-card .kpi-value {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .kpi-card .kpi-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Chart & Gantt Row */
+    .visual-row {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 16px;
+    }
+
+    .panel {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 16px 20px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .panel-header h2 {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .panel-header span {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    svg.chart-svg {
+      width: 100%;
+      height: 215px;
+      display: block;
+    }
+
+    /* Detail Grid */
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 16px;
+    }
+
+    .detail-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .q-banner {
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 14px;
+    }
+
+    .q-banner .pill {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .q-banner h3 {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .q-banner p {
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: #cbd5e1;
+    }
+
+    .sub-heading {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .wp-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .wp-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 9px;
+      padding: 12px 14px;
+      transition: all 0.18s;
+    }
+
+    .wp-item:hover {
+      border-color: #3b4f75;
+    }
+
+    .wp-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+
+    .wp-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .wp-tags {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .tag-weeks {
+      font-size: 11px;
+      background: rgba(148, 163, 184, 0.14);
+      color: #cbd5e1;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-weight: 600;
+    }
+
+    .tag-track {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 5px;
+      font-weight: 500;
+    }
+
+    .wp-desc {
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+
+    .wp-footer {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      border-top: 1px dashed rgba(148, 163, 184, 0.18);
+      padding-top: 6px;
+    }
+
+    .wp-footer strong {
+      color: var(--accent-emerald);
+      font-weight: 500;
+    }
+
+    /* Checklist */
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: var(--bg-primary);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+      border: 1px solid var(--border-color);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #38bdf8, #34d399);
+      transition: width 0.25s ease;
+    }
+
+    .checklist {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .checklist li {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .checklist li:hover {
+      background: var(--bg-card-hover);
+    }
+
+    .checklist li.checked {
+      border-color: rgba(52, 211, 153, 0.4);
+      background: rgba(52, 211, 153, 0.06);
+      color: #94a3b8;
+      text-decoration: line-through;
+    }
+
+    .checklist input[type="checkbox"] {
+      margin-top: 3px;
+      accent-color: #34d399;
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    .gate-summary {
+      background: rgba(251, 191, 36, 0.08);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      border-radius: 9px;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: #fde68a;
+    }
+
+    .gate-summary strong {
+      color: var(--accent-amber);
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .tooltip {
+      position: fixed;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid var(--accent-blue);
+      color: var(--text-primary);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      pointer-events: none;
+      z-index: 100;
+      display: none;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    }
+
+    @media (max-width: 1024px) {
+      .quarter-bar { grid-template-columns: repeat(2, 1fr); }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .visual-row { grid-template-columns: 1fr; }
+      .detail-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 600px) {
+      .quarter-bar { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title-group">
+      <h1>
+        光学黑灯实验室工具箱 · 第 1 年（Q1–Q4）季度执行计划
+        <span class="badge">M1 启动年 · 52 周分解</span>
+      </h1>
+      <p>点击 Q1–Q4 切换季度工作包与甘特排期 · 按专业领域过滤任务 · 勾选门禁清单实时追踪准备度</p>
+    </div>
+    <div class="controls">
+      <span class="control-label">工作流领域：</span>
+      <div class="segmented" id="trackFilters">
+        <button class="active" data-track="all">全部工作流</button>
+        <button data-track="design_sim">设计与物理仿真</button>
+        <button data-track="agent_code">全栈代码 Agent</button>
+        <button data-track="safety_hal">HAL 与安全沙箱</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Q1 - Q4 Selector -->
+    <section class="quarter-bar" id="quarterBar"></section>
+
+    <!-- KPI Row -->
+    <section class="kpi-grid" id="kpiGrid"></section>
+
+    <!-- Visual Row: Quarterly Budget & 52-Week Gantt -->
+    <section class="visual-row">
+      <div class="panel">
+        <div class="panel-header">
+          <h2>第 1 年季度预算分布与累计曲线（万元）</h2>
+          <span>首年总预算约 300 万元</span>
+        </div>
+        <svg class="chart-svg" id="budgetSvg" viewBox="0 0 460 215"></svg>
+      </div>
+      <div class="panel">
+        <div class="panel-header">
+          <h2>第 1 年 52 周关键工作包甘特排期（W1 – W52）</h2>
+          <span>高亮显示当前选中季度与过滤领域</span>
+        </div>
+        <svg class="chart-svg" id="ganttSvg" viewBox="0 0 640 215"></svg>
+      </div>
+    </section>
+
+    <!-- Detail Grid: Work Packages & Stage-Gate Checklist -->
+    <section class="detail-grid" id="detailGrid"></section>
+  </main>
+
+  <div class="tooltip" id="tooltip"></div>
+
+  <script>
+    const TRACK_META = {
+      design_sim: { label: "设计与物理仿真", color: "#38bdf8" },
+      agent_code: { label: "全栈代码 Agent", color: "#818cf8" },
+      safety_hal: { label: "HAL 与安全沙箱", color: "#34d399" }
+    };
+
+    const QUARTERS = [
+      {
+        id: "Q1",
+        months: "第 1 – 3 月（W1 – W13）",
+        theme: "穿刺光路选型、HAL 规范与底座采购",
+        color: "#38bdf8",
+        budgetWan: 95,
+        headcount: 6,
+        summary: "完成首年穿刺验证场景锁定与硬件选型，冻结光学硬件抽象层（Optical HAL v0.9）通信与安全看门狗规范，并完成本地 GPU 服务器及桌面原型台采购上架。",
+        gateNote: "Q1 门禁重点：HAL v0.9 接口协议冻结，桌面原型光路完成基础通电与手动校准基准建立。",
+        workPackages: [
+          {
+            id: "WP1.1",
+            name: "单点穿刺光路选型与器件 BOM 锁定",
+            track: "design_sim",
+            startW: 1, endW: 4,
+            owner: "光学系统与计算成像负责人",
+            desc: "选定 1 套高价值桌面验证光路（如激光共聚焦/波前检测或计算成像系统），明确关键光学指标、器件公差与控制接口。",
+            deliverable: "《穿刺验证光路规格书与器件 BOM 清单》"
+          },
+          {
+            id: "WP1.2",
+            name: "Optical HAL 统一驱动与安全看门狗协议",
+            track: "safety_hal",
+            startW: 3, endW: 9,
+            owner: "嵌入式与仪器驱动工程师",
+            desc: "制定相机、电动/压电位移台、SLM、激光器与 DAQ 的标准化设备状态机、同步触发总线、软硬限位及心跳超时急停规范。",
+            deliverable: "《Optical HAL v0.9 接口规范》与模拟设备桩 (Mock Drivers)"
+          },
+          {
+            id: "WP1.3",
+            name: "GPU 算力节点、仿真授权与桌面原型台搭建",
+            track: "safety_hal",
+            startW: 5, endW: 13,
+            owner: "测试与 DevOps / 光学工程师",
+            desc: "完成本地多卡推理微调工作站部署、光学仿真工具链安装，以及桌面光学原型台架设与手动参考基准采集。",
+            deliverable: "可运行的本地开发算力环境 + 通电联调的桌面原型光路"
+          }
+        ],
+        checklist: [
+          "锁定 1 套首年穿刺验证光学系统并完成全套器件采购入库",
+          "完成 Optical HAL v0.9 接口定义（含设备发现、状态查询、限位保护与急停钩子）",
+          "本地 GPU 推理服务器与仿真求解器集群部署验收通过",
+          "桌面光学原型台完成手动光路搭建并记录基准 PSF / 光斑数据"
+        ]
+      },
+      {
+        id: "Q2",
+        months: "第 4 – 6 月（W14 – W26）",
+        theme: "光路设计 Agent 与物理仿真闭环",
+        color: "#818cf8",
+        budgetWan: 65,
+        headcount: 7,
+        summary: "将几何光线追迹与波动光学求解器封装为标准化工具，开发参数化光路设计 Agent，实现输入性能指标后自动生成光学结构、公差评估及初始数字孪生模型。",
+        gateNote: "Q2 门禁重点：给定光学指标下可自动生成合规光路方案，并在 10 组基准测试中通过仿真验证。",
+        workPackages: [
+          {
+            id: "WP2.1",
+            name: "光线追迹与波动光学求解器工具封装",
+            track: "design_sim",
+            startW: 14, endW: 19,
+            owner: "光学仿真算法工程师",
+            desc: "将光线追迹、角谱/菲涅尔衍射传播、矢量光场及 Zernike 像差分析封装为结构化 JSON 输入/输出的 Agent 工具集。",
+            deliverable: "统一物理仿真引擎 API 服务与自动化测试集"
+          },
+          {
+            id: "WP2.2",
+            name: "参数化光路生成与公差敏感性 Agent",
+            track: "design_sim",
+            startW: 18, endW: 25,
+            owner: "AI Agent 研发工程师 + 光学专家",
+            desc: "开发能理解波段、视场、分辨率与空间约束的光路设计 Agent，自动迭代透镜间距、光阑位置并输出蒙特卡洛公差分析报告。",
+            deliverable: "光路设计 Agent v1.0 与公差优化评估流水线"
+          },
+          {
+            id: "WP2.3",
+            name: "桌面原型台初始数字孪生模板构建",
+            track: "agent_code",
+            startW: 21, endW: 26,
+            owner: "计算成像与算法工程师",
+            desc: "建立与 Q1 桌面原型台一一对应的数字孪生参数模板，统一光学坐标系与探测器采样参数标准。",
+            deliverable: "桌面原型光路数字孪生配置包（Twin-Config v0.5）"
+          }
+        ],
+        checklist: [
+          "几何光线追迹与角谱/衍射/Zernike 像差求解器完成工具化封装",
+          "光路设计 Agent 在 10 组标准设计任务中自动输出达标结构（达标率 ≥80%）",
+          "自动公差分析模块可识别对装调最敏感的前 3 个自由度",
+          "桌面原型台数字孪生模型仿真结果与实测基准误差控制在预期范围内"
+        ]
+      },
+      {
+        id: "Q3",
+        months: "第 7 – 9 月（W27 – W39）",
+        theme: "控制、采集与分析全栈代码生成 Agent",
+        color: "#34d399",
+        budgetWan: 70,
+        headcount: 8,
+        summary: "攻克全栈代码自动生成：分别构建硬件控制代码 Agent 与数据采集/反演分析 Agent，并搭建自动化静态检查、单元测试沙箱与代码自修复闭环。",
+        gateNote: "Q3 门禁重点：自动生成代码单测通过率 >85%，且 100% 强制注入硬件限位与看门狗安全保护。",
+        workPackages: [
+          {
+            id: "WP3.1",
+            name: "硬件控制与同步时序代码生成 Agent",
+            track: "agent_code",
+            startW: 27, endW: 34,
+            owner: "AI 代码生成工程师 + 驱动工程师",
+            desc: "基于 Optical HAL 规范生成相机曝光触发、位移台扫描轨迹、SLM 相位加载与光源快门同步代码，强制注入功率与行程边界校验。",
+            deliverable: "控制代码生成 Agent v1.0 与安全模板库"
+          },
+          {
+            id: "WP3.2",
+            name: "流式数据采集与反演分析代码 Agent",
+            track: "agent_code",
+            startW: 30, endW: 37,
+            owner: "计算成像与算法工程师",
+            desc: "自动生成高通量图像/光谱流式采集脚本、散粒/量化噪声仿真模块，以及相位/波前重建和图像质量指标评估脚本。",
+            deliverable: "采集与分析代码生成 Agent v1.0"
+          },
+          {
+            id: "WP3.3",
+            name: "代码静态扫描、单测沙箱与自动纠错闭环",
+            track: "safety_hal",
+            startW: 33, endW: 39,
+            owner: "测试与 DevOps 工程师",
+            desc: "搭建隔离沙箱，对 Agent 生成的控制与分析代码自动执行语法检查、Mock 硬件仿真运行及异常日志回传自动修复。",
+            deliverable: "自动化代码验证沙箱（Code-Sandbox v1.0）"
+          }
+        ],
+        checklist: [
+          "控制代码 Agent 生成的扫描与触发脚本在 Mock HAL 上零报错运行",
+          "静态安全扫描器 100% 拦截缺少限位校验或看门狗超时的控制代码",
+          "采集与分析代码 Agent 支持自动生成噪声仿真与 PSNR/波前残差评估",
+          "代码生成-单测-报错自动修复闭环端到端单测通过率 >85%"
+        ]
+      },
+      {
+        id: "Q4",
+        months: "第 10 – 12 月（W40 – W52）",
+        theme: "端到端闭环贯通、桌面台联调与首年验收",
+        color: "#fbbf24",
+        budgetWan: 70,
+        headcount: 8,
+        summary: "串联总控调度器与各专业 Agent，在仿真沙箱内跑通全链路闭环，并在真实桌面原型台上完成实机联调与故障注入急停测试，正式完成第 1 年里程碑验收。",
+        gateNote: "Q4 首年总验收门禁：仿真内端到端自动设计与代码闭环跑通；实机故障注入急停 100% 触发。",
+        workPackages: [
+          {
+            id: "WP4.1",
+            name: "总控调度与“设计-代码-仿真测试”闭环贯通",
+            track: "agent_code",
+            startW: 40, endW: 46,
+            owner: "全栈 Agent 架构师",
+            desc: "上线总控调度 Agent v0.5，串联光路设计、控制/分析代码生成与虚拟测试闭环，实现单条指令驱动全流程自动迭代。",
+            deliverable: "端到端虚拟闭环演示系统（OptiAgent-MVP v1.0）"
+          },
+          {
+            id: "WP4.2",
+            name: "桌面原型台实机联调与故障注入急停测试",
+            track: "safety_hal",
+            startW: 43, endW: 49,
+            owner: "全体研发与测试团队",
+            desc: "将 Agent 生成的控制与采集脚本部署至真实桌面光学原型台执行实测，并人为注入通信断连、位移超限与光功率异常测试安全阻断。",
+            deliverable: "《桌面原型台实机联调与安全故障注入测试报告》"
+          },
+          {
+            id: "WP4.3",
+            name: "首年经验沉淀、日志规范与第 2 年装调衔接口径",
+            track: "design_sim",
+            startW: 48, endW: 52,
+            owner: "项目负责人 + 各模块 Lead",
+            desc: "固化结构化实验日志格式（为后续 ELN 知识库打底），完成 M1 首年评审，并输出第 2 年电动调整架与波前闭环装调采购清单。",
+            deliverable: "《第 1 年结题验收报告》与《第 2 年精密装调实施计划》"
+          }
+        ],
+        checklist: [
+          "总控调度器可自动编排并完成 3 个不同光学指标的端到端仿真闭环任务",
+          "真实桌面原型台成功运行 Agent 生成的控制与采集脚本并输出实测图像",
+          "通信断连、行程超限、功率越限 3 类故障注入测试 100% 触发安全急停",
+          "完成第 1 年全部技术文档归档及第 2 年电动装调硬件选型定案"
+        ]
+      }
+    ];
+
+    let state = {
+      qIdx: 0,
+      track: "all",
+      checkedMap: {
+        Q1: [true, true, false, false],
+        Q2: [false, false, false, false],
+        Q3: [false, false, false, false],
+        Q4: [false, false, false, false]
+      }
+    };
+
+    const quarterBar = document.getElementById("quarterBar");
+    const kpiGrid = document.getElementById("kpiGrid");
+    const budgetSvg = document.getElementById("budgetSvg");
+    const ganttSvg = document.getElementById("ganttSvg");
+    const detailGrid = document.getElementById("detailGrid");
+    const tooltip = document.getElementById("tooltip");
+
+    function createSvgEl(tag, attrs = {}) {
+      const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+      for (const [k, v] of Object.entries(attrs)) {
+        el.setAttribute(k, v);
+      }
+      return el;
+    }
+
+    function getQuarterReadiness(qId) {
+      const arr = state.checkedMap[qId] || [];
+      if (!arr.length) return 0;
+      const done = arr.filter(Boolean).length;
+      return Math.round((done / arr.length) * 100);
+    }
+
+    function renderQuarterBar() {
+      quarterBar.innerHTML = QUARTERS.map((q, idx) => {
+        const readiness = getQuarterReadiness(q.id);
+        return `
+          <div class="q-tab ${idx === state.qIdx ? "active" : ""}" data-idx="${idx}">
+            <div class="top-row">
+              <span class="q-id" style="background:${q.color}22; color:${q.color}; border:1px solid ${q.color}55;">${q.id}</span>
+              <span class="q-months">${q.months}</span>
+            </div>
+            <div class="q-theme">${q.theme}</div>
+            <div class="q-meta">
+              <span>预算 ${q.budgetWan} 万 · ${q.headcount} 人</span>
+              <span style="color:${readiness === 100 ? '#34d399' : '#94a3b8'}">门禁 ${readiness}%</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      quarterBar.querySelectorAll(".q-tab").forEach(el => {
+        el.addEventListener("click", () => {
+          state.qIdx = Number(el.getAttribute("data-idx"));
+          renderAll();
+        });
+      });
+    }
+
+    function renderKPIs() {
+      const q = QUARTERS[state.qIdx];
+      const totalY1 = QUARTERS.reduce((acc, item) => acc + item.budgetWan, 0);
+      const cumBudget = QUARTERS.slice(0, state.qIdx + 1).reduce((acc, item) => acc + item.budgetWan, 0);
+      const readiness = getQuarterReadiness(q.id);
+      const filteredWPs = q.workPackages.filter(wp => state.track === "all" || wp.track === state.track);
+
+      kpiGrid.innerHTML = `
+        <div class="kpi-card">
+          <div class="kpi-label">${q.id} 季度预算 / 首年累计投入</div>
+          <div class="kpi-value" style="color:${q.color}">${q.budgetWan} 万元 <span style="font-size:14px;color:var(--text-muted);font-weight:500;">/ 累计 ${cumBudget} 万</span></div>
+          <div class="kpi-sub">占第 1 年总预算（${totalY1} 万元）的 ${Math.round((cumBudget / totalY1) * 100)}%</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">${q.id} 核心研发团队规模</div>
+          <div class="kpi-value">${q.headcount} 人</div>
+          <div class="kpi-sub">覆盖光学设计、HAL 驱动、Agent 代码与测试</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">当前视图核心工作包数量</div>
+          <div class="kpi-value">${filteredWPs.length} 项 <span style="font-size:14px;color:var(--text-muted);font-weight:500;">/ 共 ${q.workPackages.length} 项</span></div>
+          <div class="kpi-sub">执行周期：${q.months}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">${q.id} 验收门禁完成度（可交互勾选）</div>
+          <div class="kpi-value" style="color:var(--accent-emerald)">${readiness}%</div>
+          <div class="kpi-sub">已勾选 ${state.checkedMap[q.id].filter(Boolean).length} / ${q.checklist.length} 项关键交付指标</div>
+        </div>
+      `;
+    }
+
+    function renderBudgetChart() {
+      budgetSvg.innerHTML = "";
+      const padL = 44, padR = 44, padT = 20, padB = 32;
+      const W = 460 - padL - padR;
+      const H = 215 - padT - padB;
+
+      const vals = QUARTERS.map(q => q.budgetWan);
+      const cumVals = [];
+      vals.reduce((acc, v, i) => {
+        cumVals[i] = acc + v;
+        return cumVals[i];
+      }, 0);
+
+      const maxBar = 120;
+      const maxLine = 340;
+
+      for (let i = 0; i <= 3; i++) {
+        const y = padT + (H * i) / 3;
+        budgetSvg.appendChild(createSvgEl("line", {
+          x1: padL, y1: y, x2: padL + W, y2: y,
+          stroke: "#1e293b", "stroke-width": 1
+        }));
+        const lbl = createSvgEl("text", {
+          x: padL - 7, y: y + 4,
+          fill: "#64748b", "font-size": "10px", "text-anchor": "end"
+        });
+        lbl.textContent = Math.round(maxBar * (1 - i / 3)) + "万";
+        budgetSvg.appendChild(lbl);
+      }
+
+      const slotW = W / QUARTERS.length;
+      const barW = 36;
+      const pts = [];
+
+      QUARTERS.forEach((q, idx) => {
+        const cx = padL + slotW * idx + slotW / 2;
+        const barH = (q.budgetWan / maxBar) * H;
+        const y = padT + H - barH;
+        const isSel = idx === state.qIdx;
+
+        const rect = createSvgEl("rect", {
+          x: cx - barW / 2,
+          y: y,
+          width: barW,
+          height: barH,
+          rx: 5,
+          fill: isSel ? q.color : `${q.color}66`,
+          stroke: isSel ? "#ffffff" : "none",
+          "stroke-width": isSel ? 1.5 : 0,
+          style: "cursor:pointer; transition: all 0.2s;"
+        });
+
+        rect.addEventListener("click", () => {
+          state.qIdx = idx;
+          renderAll();
+        });
+
+        rect.addEventListener("mousemove", (e) => {
+          tooltip.style.display = "block";
+          tooltip.style.left = (e.clientX + 12) + "px";
+          tooltip.style.top = (e.clientY - 28) + "px";
+          tooltip.innerHTML = `<strong>${q.id}（${q.months}）</strong><br/>季度预算：${q.budgetWan} 万元<br/>累计预算：${cumVals[idx]} 万元`;
+        });
+
+        rect.addEventListener("mouseleave", () => {
+          tooltip.style.display = "none";
+        });
+
+        budgetSvg.appendChild(rect);
+
+        const vLbl = createSvgEl("text", {
+          x: cx, y: y - 5,
+          fill: isSel ? "#f8fafc" : "#94a3b8",
+          "font-size": "10.5px",
+          "font-weight": isSel ? "700" : "500",
+          "text-anchor": "middle"
+        });
+        vLbl.textContent = q.budgetWan + "万";
+        budgetSvg.appendChild(vLbl);
+
+        const xLbl = createSvgEl("text", {
+          x: cx, y: padT + H + 18,
+          fill: isSel ? q.color : "#94a3b8",
+          "font-size": "11px",
+          "font-weight": isSel ? "700" : "500",
+          "text-anchor": "middle"
+        });
+        xLbl.textContent = q.id;
+        budgetSvg.appendChild(xLbl);
+
+        pts.push({
+          x: cx,
+          y: padT + H - (cumVals[idx] / maxLine) * H
+        });
+      });
+
+      const linePath = pts.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x} ${p.y}`).join(" ");
+      budgetSvg.appendChild(createSvgEl("path", {
+        d: linePath,
+        fill: "none",
+        stroke: "#fbbf24",
+        "stroke-width": 2,
+        "stroke-dasharray": "4 3"
+      }));
+
+      pts.forEach(p => {
+        budgetSvg.appendChild(createSvgEl("circle", {
+          cx: p.x, cy: p.y, r: 3.5,
+          fill: "#fbbf24", stroke: "#0b101b", "stroke-width": 1.5
+        }));
+      });
+    }
+
+    function renderGanttChart() {
+      ganttSvg.innerHTML = "";
+      const padL = 78, padR = 16, padT = 24, padB = 26;
+      const W = 640 - padL - padR;
+      const H = 215 - padT - padB;
+
+      // Quarter background bands (W1-13, W14-26, W27-39, W40-52)
+      const qBounds = [
+        { q: "Q1", s: 0, e: 13 },
+        { q: "Q2", s: 13, e: 26 },
+        { q: "Q3", s: 26, e: 39 },
+        { q: "Q4", s: 39, e: 52 }
+      ];
+
+      qBounds.forEach((b, idx) => {
+        const x1 = padL + (b.s / 52) * W;
+        const w = ((b.e - b.s) / 52) * W;
+        const isSel = idx === state.qIdx;
+
+        const bg = createSvgEl("rect", {
+          x: x1, y: padT, width: w, height: H,
+          fill: isSel ? "rgba(56, 189, 248, 0.09)" : "rgba(15, 23, 42, 0.35)",
+          stroke: "#1e293b", "stroke-width": 1,
+          style: "cursor:pointer;"
+        });
+        bg.addEventListener("click", () => {
+          state.qIdx = idx;
+          renderAll();
+        });
+        ganttSvg.appendChild(bg);
+
+        const qLbl = createSvgEl("text", {
+          x: x1 + w / 2, y: padT - 7,
+          fill: isSel ? "#38bdf8" : "#64748b",
+          "font-size": "10.5px",
+          "font-weight": isSel ? "700" : "500",
+          "text-anchor": "middle"
+        });
+        qLbl.textContent = `${b.q} (W${b.s + 1}-W${b.e})`;
+        ganttSvg.appendChild(qLbl);
+      });
+
+      const allWPs = [];
+      QUARTERS.forEach((q, qIdx) => {
+        q.workPackages.forEach(wp => {
+          allWPs.push({ ...wp, qIdx });
+        });
+      });
+
+      const rowH = H / allWPs.length;
+      allWPs.forEach((wp, rIdx) => {
+        const yCenter = padT + rowH * rIdx + rowH / 2;
+        const trackInfo = TRACK_META[wp.track];
+        const inQ = wp.qIdx === state.qIdx;
+        const inTrack = state.track === "all" || wp.track === state.track;
+        const active = inQ && inTrack;
+
+        const idLbl = createSvgEl("text", {
+          x: padL - 8, y: yCenter + 3.5,
+          fill: active ? "#f8fafc" : "#64748b",
+          "font-size": "10px",
+          "font-weight": active ? "700" : "400",
+          "text-anchor": "end"
+        });
+        idLbl.textContent = wp.id;
+        ganttSvg.appendChild(idLbl);
+
+        const bx = padL + ((wp.startW - 1) / 52) * W;
+        const bw = Math.max(8, ((wp.endW - wp.startW + 1) / 52) * W);
+        const bh = Math.max(7, rowH - 5);
+
+        const bar = createSvgEl("rect", {
+          x: bx,
+          y: yCenter - bh / 2,
+          width: bw,
+          height: bh,
+          rx: 3,
+          fill: trackInfo.color,
+          opacity: active ? 0.95 : (inTrack ? 0.32 : 0.12),
+          stroke: active ? "#ffffff" : "none",
+          "stroke-width": active ? 1 : 0,
+          style: "cursor:pointer; transition: opacity 0.2s;"
+        });
+
+        bar.addEventListener("click", () => {
+          state.qIdx = wp.qIdx;
+          renderAll();
+        });
+
+        bar.addEventListener("mousemove", (e) => {
+          tooltip.style.display = "block";
+          tooltip.style.left = (e.clientX + 12) + "px";
+          tooltip.style.top = (e.clientY - 28) + "px";
+          tooltip.innerHTML = `<strong>${wp.id} · ${wp.name}</strong><br/>周期：W${wp.startW} – W${wp.endW}（${trackInfo.label}）<br/>交付物：${wp.deliverable}`;
+        });
+
+        bar.addEventListener("mouseleave", () => {
+          tooltip.style.display = "none";
+        });
+
+        ganttSvg.appendChild(bar);
+      });
+
+      // Bottom week axis labels
+      [1, 13, 26, 39, 52].forEach(w => {
+        const wx = padL + ((w === 1 ? 0 : w) / 52) * W;
+        const wLbl = createSvgEl("text", {
+          x: wx, y: padT + H + 15,
+          fill: "#64748b", "font-size": "9.5px", "text-anchor": "middle"
+        });
+        wLbl.textContent = `W${w}`;
+        ganttSvg.appendChild(wLbl);
+      });
+    }
+
+    function renderDetails() {
+      const q = QUARTERS[state.qIdx];
+      const filteredWPs = q.workPackages.filter(wp => state.track === "all" || wp.track === state.track);
+      const readiness = getQuarterReadiness(q.id);
+
+      detailGrid.innerHTML = `
+        <div class="detail-card">
+          <div class="q-banner">
+            <span class="pill" style="background:${q.color}22; color:${q.color}; border:1px solid ${q.color}55;">
+              ${q.id} · ${q.months}
+            </span>
+            <h3>${q.theme}</h3>
+            <p>${q.summary}</p>
+          </div>
+
+          <div>
+            <div class="sub-heading">
+              <span>本季度核心工作包拆解 (Work Packages)</span>
+              <span>显示 ${filteredWPs.length} / ${q.workPackages.length} 项</span>
+            </div>
+            <div class="wp-list">
+              ${filteredWPs.length ? filteredWPs.map(wp => {
+                const t = TRACK_META[wp.track];
+                return `
+                  <div class="wp-item">
+                    <div class="wp-top">
+                      <span class="wp-title">${wp.id} · ${wp.name}</span>
+                      <div class="wp-tags">
+                        <span class="tag-weeks">W${wp.startW} – W${wp.endW}</span>
+                        <span class="tag-track" style="background:${t.color}20; color:${t.color}; border:1px solid ${t.color}44;">${t.label}</span>
+                      </div>
+                    </div>
+                    <div class="wp-desc">${wp.desc}</div>
+                    <div class="wp-footer">
+                      <span>责任角色：${wp.owner}</span>
+                      <span>核心交付：<strong>${wp.deliverable}</strong></span>
+                    </div>
+                  </div>
+                `;
+              }).join("") : `<div class="wp-item" style="color:var(--text-muted);text-align:center;">当前筛选领域在本季度无独立工作包，请切换“全部工作流”查看。</div>`}
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-card">
+          <div>
+            <div class="sub-heading">
+              <span>${q.id} 季度验收门禁检查清单（点击勾选模拟进度）</span>
+              <span style="color:var(--accent-emerald);font-weight:700;">${readiness}%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" style="width:${readiness}%"></div>
+            </div>
+            <ul class="checklist">
+              ${q.checklist.map((item, idx) => {
+                const isChecked = state.checkedMap[q.id][idx];
+                return `
+                  <li class="${isChecked ? "checked" : ""}" data-check="${idx}">
+                    <input type="checkbox" ${isChecked ? "checked" : ""} />
+                    <span>${item}</span>
+                  </li>
+                `;
+              }).join("")}
+            </ul>
+          </div>
+
+          <div class="gate-summary">
+            <strong>季度放行红线 (Stage-Gate Rule)</strong>
+            ${q.gateNote}
+          </div>
+        </div>
+      `;
+
+      detailGrid.querySelectorAll("[data-check]").forEach(li => {
+        li.addEventListener("click", (e) => {
+          const idx = Number(li.getAttribute("data-check"));
+          state.checkedMap[q.id][idx] = !state.checkedMap[q.id][idx];
+          renderAll();
+        });
+      });
+    }
+
+    function renderAll() {
+      renderQuarterBar();
+      renderKPIs();
+      renderBudgetChart();
+      renderGanttChart();
+      renderDetails();
+    }
+
+    document.querySelectorAll("#trackFilters button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#trackFilters button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.track = btn.getAttribute("data-track");
+        renderAll();
+      });
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
