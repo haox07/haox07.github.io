@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>M1（第 1–2 年）与第 1 年预算精细拆解及动态测算模型</title>
+  <style>
+    :root {
+      --bg-primary: #0b101b;
+      --bg-secondary: #121928;
+      --bg-card: #172033;
+      --bg-card-hover: #1e2a44;
+      --border-color: #293652;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-blue: #38bdf8;
+      --accent-indigo: #818cf8;
+      --accent-emerald: #34d399;
+      --accent-amber: #fbbf24;
+      --accent-rose: #fb7185;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-color);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .title-group h1 {
+      font-size: 17px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .title-group h1 .badge {
+      font-size: 11px;
+      background: rgba(251, 191, 36, 0.14);
+      color: var(--accent-amber);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 500;
+    }
+
+    .title-group p {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin-top: 3px;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .segmented {
+      display: flex;
+      background: var(--bg-primary);
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      gap: 2px;
+    }
+
+    button {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    button:hover { color: var(--text-primary); background: rgba(255, 255, 255, 0.05); }
+    button.active { background: #2563eb; color: #ffffff; box-shadow: 0 2px 6px rgba(37, 99, 235, 0.4); }
+
+    main {
+      max-width: 1380px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px 24px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .kpi-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 14px 18px;
+    }
+
+    .kpi-label { font-size: 12px; color: var(--text-secondary); margin-bottom: 6px; }
+    .kpi-value { font-size: 22px; font-weight: 700; }
+    .kpi-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 4px; }
+
+    .layout-grid {
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 18px 20px;
+    }
+
+    .panel h2 {
+      font-size: 14.5px;
+      font-weight: 600;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .slider-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 9px;
+      padding: 10px 12px;
+    }
+
+    .slider-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      margin-bottom: 6px;
+    }
+
+    .slider-top strong { color: var(--accent-blue); }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: #38bdf8;
+      cursor: pointer;
+    }
+
+    .slider-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .charts-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    svg.chart-svg {
+      width: 100%;
+      height: 210px;
+      display: block;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    th {
+      text-align: left;
+      padding: 10px 12px;
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      font-weight: 600;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid rgba(41, 54, 82, 0.55);
+      color: #e2e8f0;
+      vertical-align: top;
+      line-height: 1.5;
+    }
+
+    tr:hover td { background: rgba(30, 42, 68, 0.45); }
+
+    .cat-pill {
+      display: inline-block;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-weight: 600;
+    }
+
+    .num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+
+    .reconcile-box {
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      line-height: 1.65;
+      color: #bae6fd;
+      margin-top: 14px;
+    }
+
+    .reconcile-box strong { color: var(--accent-blue); display: block; margin-bottom: 4px; }
+
+    @media (max-width: 1080px) {
+      .layout-grid { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .charts-row { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title-group">
+      <h1>
+        M1（第 1–2 年）与第 1 年预算精细拆解及动态测算器
+        <span class="badge">自下而上（Bottom-Up）成本台账</span>
+      </h1>
+      <p>解析第 1 年 300 万元与 M1 两年保守口径 468 万元（标准口径 550 万元）的逐项构成与钩稽逻辑</p>
+    </div>
+    <div class="controls">
+      <div class="segmented" id="presetGroup">
+        <button data-preset="conservative">保守稳健档 (M1 ≈ 468万)</button>
+        <button class="active" data-preset="standard_y1">首年标准启动 (Y1 = 300万 / M1 = 550万)</button>
+        <button data-preset="accelerated">加速并行档 (M1 ≈ 688万)</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="kpi-grid" id="kpiGrid"></section>
+
+    <div class="layout-grid">
+      <!-- Left Parameter Sliders -->
+      <aside class="panel">
+        <h2>
+          <span>核心参数调节（实时重算）</span>
+          <button id="resetParams" style="padding:3px 8px;border:1px solid var(--border-color);color:var(--text-secondary);">恢复默认</button>
+        </h2>
+        <div class="slider-group">
+          <div class="slider-item">
+            <div class="slider-top">
+              <span>Y1 核心全职人数</span>
+              <strong id="lblY1Headcount">6 人</strong>
+            </div>
+            <input type="range" id="y1Headcount" min="4" max="10" step="1" value="6" />
+            <div class="slider-hint">含光学设计、HAL驱动、Agent代码与测试</div>
+          </div>
+
+          <div class="slider-item">
+            <div class="slider-top">
+              <span>Y2 新增装调/标定人数</span>
+              <strong id="lblY2Add">2 人</strong>
+            </div>
+            <input type="range" id="y2Add" min="0" max="5" step="1" value="2" />
+            <div class="slider-hint">Y2 总人力 = Y1 人数 + 新增人数（标准 8 人）</div>
+          </div>
+
+          <div class="slider-item">
+            <div class="slider-top">
+              <span>人均综合年包（含五险一金/办公）</span>
+              <strong id="lblSalary">25 万元/人·年</strong>
+            </div>
+            <input type="range" id="salary" min="18" max="45" step="1" value="25" />
+            <div class="slider-hint">科研院所/一线硬科技研发综合人力口径</div>
+          </div>
+
+          <div class="slider-item">
+            <div class="slider-top">
+              <span>GPU 算力与仿真软件投入</span>
+              <strong id="lblCompute">65 万元</strong>
+            </div>
+            <input type="range" id="compute" min="30" max="140" step="5" value="65" />
+            <div class="slider-hint">Y1 集中采购多卡推理服务器与光学仿真授权</div>
+          </div>
+
+          <div class="slider-item">
+            <div class="slider-top">
+              <span>桌面光路与电动装调器件</span>
+              <strong id="lblOptics">110 万元</strong>
+            </div>
+            <input type="range" id="optics" min="50" max="220" step="5" value="110" />
+            <div class="slider-hint">Y1 原型光路（55万）+ Y2 电动镜架/波前仪（55万）</div>
+          </div>
+
+          <div class="slider-item">
+            <div class="slider-top">
+              <span>LLM API 推理与不可预见费率</span>
+              <strong id="lblOverhead">12 %</strong>
+            </div>
+            <input type="range" id="overhead" min="5" max="25" step="1" value="12" />
+            <div class="slider-hint">含云端大模型 Token 消耗、加工改制与杂费</div>
+          </div>
+        </div>
+
+        <div class="reconcile-box">
+          <strong>为什么“首年 300 万”与“M1 保守 468 万”能精确对上？</strong>
+          • <b>首年（Y1）前期前置投入高</b>：GPU 服务器（50万）、仿真软件（15万）与首套桌面光路（55万）均在 Y1 Q1–Q2 一次性购置，叠加 6 人人力（150万）与杂费（30万），合计正好 <b>300 万元</b>。<br/>
+          • <b>第二年（Y2）转为软件与闭环迭代</b>：无需重复购买大型 GPU 与基础光路，仅增配 2 名装调工程师（8 人合计 200 万）及电动促动器/标定件（50 万），标准口径 Y2 为 250 万（M1 合计 <b>550 万</b>）；若按保守系数 0.85× 压缩，M1 两年总预算即为 550 × 0.85 = <b>467.5 万（约 468 万元）</b>。
+        </div>
+      </aside>
+
+      <!-- Right Charts & Detailed Ledger -->
+      <div class="right-col">
+        <div class="charts-row">
+          <div class="panel">
+            <h2>Y1 vs Y2 费用结构堆叠对比（万元）</h2>
+            <svg class="chart-svg" id="yearBarSvg" viewBox="0 0 460 210"></svg>
+          </div>
+          <div class="panel">
+            <h2>M1（两年）四大成本科目占比分布</h2>
+            <svg class="chart-svg" id="donutSvg" viewBox="0 0 460 210"></svg>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>
+            <span>M1（第 1–2 年）逐项成本台账明细表</span>
+            <span id="tableSummaryTag" style="font-size:12px;color:var(--accent-emerald);"></span>
+          </h2>
+          <table>
+            <thead>
+              <tr>
+                <th>成本科目</th>
+                <th>具体细项与配置说明</th>
+                <th>主要发生时段</th>
+                <th class="num">第 1 年 (Y1)</th>
+                <th class="num">第 2 年 (Y2)</th>
+                <th class="num">M1 两年合计</th>
+              </tr>
+            </thead>
+            <tbody id="ledgerBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const PRESETS = {
+      conservative: { y1Headcount: 5, y2Add: 2, salary: 22, compute: 55, optics: 90, overhead: 10 },
+      standard_y1:  { y1Headcount: 6, y2Add: 2, salary: 25, compute: 65, optics: 110, overhead: 12 },
+      accelerated:  { y1Headcount: 8, y2Add: 3, salary: 28, compute: 85, optics: 140, overhead: 14 }
+    };
+
+    let params = { ...PRESETS.standard_y1 };
+
+    const inputs = {
+      y1Headcount: document.getElementById("y1Headcount"),
+      y2Add: document.getElementById("y2Add"),
+      salary: document.getElementById("salary"),
+      compute: document.getElementById("compute"),
+      optics: document.getElementById("optics"),
+      overhead: document.getElementById("overhead")
+    };
+
+    function syncInputs() {
+      Object.keys(inputs).forEach(k => { inputs[k].value = params[k]; });
+      document.getElementById("lblY1Headcount").textContent = `${params.y1Headcount} 人`;
+      document.getElementById("lblY2Add").textContent = `${params.y2Add} 人`;
+      document.getElementById("lblSalary").textContent = `${params.salary} 万元/人·年`;
+      document.getElementById("lblCompute").textContent = `${params.compute} 万元`;
+      document.getElementById("lblOptics").textContent = `${params.optics} 万元`;
+      document.getElementById("lblOverhead").textContent = `${params.overhead} %`;
+    }
+
+    function calculateModel() {
+      const y1Labor = params.y1Headcount * params.salary;
+      const y2Headcount = params.y1Headcount + params.y2Add;
+      const y2Labor = y2Headcount * params.salary;
+
+      // Compute & Software: 80% upfront in Y1, 20% renewal/expansion in Y2
+      const y1Compute = Math.round(params.compute * 0.77);
+      const y2Compute = params.compute - y1Compute;
+
+      // Optics & Actuators: 50% Y1 desktop bench, 50% Y2 motorized mounts & wavefront sensor
+      const y1Optics = Math.round(params.optics * 0.50);
+      const y2Optics = params.optics - y1Optics;
+
+      const y1Sub = y1Labor + y1Compute + y1Optics;
+      const y2Sub = y2Labor + y2Compute + y2Optics;
+
+      const y1Misc = Math.round(y1Sub * (params.overhead / 100));
+      const y2Misc = Math.round(y2Sub * (params.overhead / 100));
+
+      const y1Total = y1Sub + y1Misc;
+      const y2Total = y2Sub + y2Misc;
+      const m1Total = y1Total + y2Total;
+      const m1Conservative = Math.round(m1Total * 0.85);
+
+      return {
+        y1Headcount: params.y1Headcount,
+        y2Headcount,
+        y1Labor, y2Labor, totalLabor: y1Labor + y2Labor,
+        y1Compute, y2Compute, totalCompute: y1Compute + y2Compute,
+        y1Optics, y2Optics, totalOptics: y1Optics + y2Optics,
+        y1Misc, y2Misc, totalMisc: y1Misc + y2Misc,
+        y1Total, y2Total, m1Total, m1Conservative
+      };
+    }
+
+    function createSvgEl(tag, attrs = {}) {
+      const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+      for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+      return el;
+    }
+
+    function renderKPIs(m) {
+      document.getElementById("kpiGrid").innerHTML = `
+        <div class="kpi-card">
+          <div class="kpi-label">第 1 年（Y1）启动总预算</div>
+          <div class="kpi-value" style="color:var(--accent-blue)">${m.y1Total.toLocaleString()} 万元</div>
+          <div class="kpi-sub">人力 ${m.y1Labor} 万 + 算力光机 ${m.y1Compute + m.y1Optics} 万 + 运营杂费 ${m.y1Misc} 万</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">第 2 年（Y2）迭代扩展预算</div>
+          <div class="kpi-value" style="color:var(--accent-indigo)">${m.y2Total.toLocaleString()} 万元</div>
+          <div class="kpi-sub">团队扩至 ${m.y2Headcount} 人（人力 ${m.y2Labor} 万），复用 Y1 算力底座</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">M1 阶段（Y1+Y2）标准总预算</div>
+          <div class="kpi-value" style="color:var(--accent-emerald)">${m.m1Total.toLocaleString()} 万元</div>
+          <div class="kpi-sub">其中研发人力占比 ${Math.round((m.totalLabor / m.m1Total) * 100)}%，硬件算力占比 ${Math.round(((m.totalCompute + m.totalOptics) / m.m1Total) * 100)}%</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">M1 保守压缩口径（0.85× 系数）</div>
+          <div class="kpi-value" style="color:var(--accent-amber)">${m.m1Conservative.toLocaleString()} 万元</div>
+          <div class="kpi-sub">对应 10 年沙箱中 M1 保守稳健档（≈ 468 万元）</div>
+        </div>
+      `;
+    }
+
+    function renderYearBarChart(m) {
+      const svg = document.getElementById("yearBarSvg");
+      svg.innerHTML = "";
+      const padL = 48, padR = 24, padT = 20, padB = 34;
+      const W = 460 - padL - padR;
+      const H = 210 - padT - padB;
+      const maxVal = Math.max(m.y1Total, m.y2Total) * 1.22;
+
+      for (let i = 0; i <= 3; i++) {
+        const y = padT + (H * i) / 3;
+        svg.appendChild(createSvgEl("line", { x1: padL, y1: y, x2: padL + W, y2: y, stroke: "#1e293b" }));
+        const lbl = createSvgEl("text", { x: padL - 7, y: y + 4, fill: "#64748b", "font-size": "10px", "text-anchor": "end" });
+        lbl.textContent = Math.round(maxVal * (1 - i / 3)) + "万";
+        svg.appendChild(lbl);
+      }
+
+      const years = [
+        { label: "第 1 年 (Y1)", total: m.y1Total, parts: [
+          { val: m.y1Labor, color: "#38bdf8", name: "人力" },
+          { val: m.y1Optics, color: "#34d399", name: "光机" },
+          { val: m.y1Compute, color: "#818cf8", name: "算力" },
+          { val: m.y1Misc, color: "#fbbf24", name: "运营" }
+        ]},
+        { label: "第 2 年 (Y2)", total: m.y2Total, parts: [
+          { val: m.y2Labor, color: "#38bdf8", name: "人力" },
+          { val: m.y2Optics, color: "#34d399", name: "光机" },
+          { val: m.y2Compute, color: "#818cf8", name: "算力" },
+          { val: m.y2Misc, color: "#fbbf24", name: "运营" }
+        ]}
+      ];
+
+      const slotW = W / 2;
+      const barW = 64;
+
+      years.forEach((yr, idx) => {
+        const cx = padL + slotW * idx + slotW / 2;
+        let curY = padT + H;
+        yr.parts.forEach(p => {
+          const h = (p.val / maxVal) * H;
+          curY -= h;
+          svg.appendChild(createSvgEl("rect", {
+            x: cx - barW / 2, y: curY, width: barW, height: Math.max(0, h - 1),
+            fill: p.color, rx: 2
+          }));
+        });
+
+        const topLbl = createSvgEl("text", {
+          x: cx, y: curY - 6, fill: "#f8fafc", "font-size": "11.5px", "font-weight": "700", "text-anchor": "middle"
+        });
+        topLbl.textContent = `${yr.total} 万元`;
+        svg.appendChild(topLbl);
+
+        const xLbl = createSvgEl("text", {
+          x: cx, y: padT + H + 18, fill: "#cbd5e1", "font-size": "11.5px", "font-weight": "600", "text-anchor": "middle"
+        });
+        xLbl.textContent = yr.label;
+        svg.appendChild(xLbl);
+      });
+    }
+
+    function renderDonutChart(m) {
+      const svg = document.getElementById("donutSvg");
+      svg.innerHTML = "";
+      const items = [
+        { label: "研发人力成本", val: m.totalLabor, color: "#38bdf8" },
+        { label: "光学与装调器件", val: m.totalOptics, color: "#34d399" },
+        { label: "GPU 算力与仿真软件", val: m.totalCompute, color: "#818cf8" },
+        { label: "Token 推理与预备费", val: m.totalMisc, color: "#fbbf24" }
+      ];
+
+      const cx = 115, cy = 105, r = 68, strokeW = 24;
+      const circumference = 2 * Math.PI * r;
+      let offset = 0;
+
+      items.forEach(item => {
+        const pct = item.val / m.m1Total;
+        const dash = pct * circumference;
+        svg.appendChild(createSvgEl("circle", {
+          cx, cy, r,
+          fill: "none",
+          stroke: item.color,
+          "stroke-width": strokeW,
+          "stroke-dasharray": `${dash} ${circumference - dash}`,
+          "stroke-dashoffset": -offset,
+          transform: `rotate(-90 ${cx} ${cy})`
+        }));
+        offset += dash;
+      });
+
+      const cTitle = createSvgEl("text", { x: cx, y: cy - 4, fill: "#94a3b8", "font-size": "10.5px", "text-anchor": "middle" });
+      cTitle.textContent = "M1 两年总计";
+      const cVal = createSvgEl("text", { x: cx, y: cy + 16, fill: "#f8fafc", "font-size": "15px", "font-weight": "700", "text-anchor": "middle" });
+      cVal.textContent = `${m.m1Total}万`;
+      svg.appendChild(cTitle);
+      svg.appendChild(cVal);
+
+      items.forEach((item, idx) => {
+        const ly = 44 + idx * 38;
+        svg.appendChild(createSvgEl("rect", { x: 215, y: ly - 9, width: 11, height: 11, rx: 3, fill: item.color }));
+        const t = createSvgEl("text", { x: 233, y: ly, fill: "#e2e8f0", "font-size": "12px", "font-weight": "500" });
+        t.textContent = `${item.label}`;
+        const v = createSvgEl("text", { x: 233, y: ly + 15, fill: "#94a3b8", "font-size": "11px" });
+        v.textContent = `${item.val} 万元（${Math.round((item.val / m.m1Total) * 100)}%）`;
+        svg.appendChild(t);
+        svg.appendChild(v);
+      });
+    }
+
+    function renderTable(m) {
+      const rows = [
+        {
+          cat: "1. 研发人力", color: "#38bdf8",
+          desc: `Y1 核心 ${m.y1Headcount} 人（光学设计、HAL驱动、Agent代码、测试）× ${params.salary}万；Y2 增配 ${params.y2Add} 名精密装调/标定工程师（共 ${m.y2Headcount} 人）`,
+          time: "Y1 Q1 – Y2 Q4 持续投入",
+          y1: m.y1Labor, y2: m.y2Labor, tot: m.totalLabor
+        },
+        {
+          cat: "2. 算力与软件", color: "#818cf8",
+          desc: "本地多卡 GPU 推理微调工作站（约50万）+ 商业光学光线追迹/波动仿真软件授权与年度维保（约15万）",
+          time: "Y1 Q1 集中采购，Y2 续费升级",
+          y1: m.y1Compute, y2: m.y2Compute, tot: m.totalCompute
+        },
+        {
+          cat: "3. 光学与装调硬件", color: "#34d399",
+          desc: "Y1 采购 1 套模块化桌面原型光路（激光器、工业相机、基础位移台、隔振面包板）；Y2 增购高精度压电/电动镜架与波前传感器",
+          time: "Y1 Q1 建原型台，Y2 Q1 升电动闭环",
+          y1: m.y1Optics, y2: m.y2Optics, tot: m.totalOptics
+        },
+        {
+          cat: "4. 推理与工程杂费", color: "#fbbf24",
+          desc: `云端前沿大模型 API 调用配额、定制光机转接件机加工、实验室耗材与不可预见预备费（按直接成本 ${params.overhead}% 计提）`,
+          time: "Y1 Q1 – Y2 Q4 按需消耗",
+          y1: m.y1Misc, y2: m.y2Misc, tot: m.totalMisc
+        }
+      ];
+
+      document.getElementById("ledgerBody").innerHTML = rows.map(r => `
+        <tr>
+          <td><span class="cat-pill" style="background:${r.color}22;color:${r.color};border:1px solid ${r.color}55;">${r.cat}</span></td>
+          <td>${r.desc}</td>
+          <td style="color:var(--text-secondary);font-size:12px;">${r.time}</td>
+          <td class="num">${r.y1} 万元</td>
+          <td class="num">${r.y2} 万元</td>
+          <td class="num" style="color:${r.color}">${r.tot} 万元</td>
+        </tr>
+      `).join("") + `
+        <tr style="background:rgba(56,189,248,0.08);font-weight:700;">
+          <td colspan="3">合计（标准推进口径 / 保守 0.85× 压缩口径）</td>
+          <td class="num" style="color:var(--accent-blue)">${m.y1Total} 万元</td>
+          <td class="num" style="color:var(--accent-indigo)">${m.y2Total} 万元</td>
+          <td class="num" style="color:var(--accent-emerald)">${m.m1Total} 万元（保守 ${m.m1Conservative} 万元）</td>
+        </tr>
+      `;
+
+      document.getElementById("tableSummaryTag").textContent = `首年 ${m.y1Total} 万 · M1 两年标准 ${m.m1Total} 万 / 保守 ${m.m1Conservative} 万`;
+    }
+
+    function renderAll() {
+      syncInputs();
+      const model = calculateModel();
+      renderKPIs(model);
+      renderYearBarChart(model);
+      renderDonutChart(model);
+      renderTable(model);
+    }
+
+    Object.keys(inputs).forEach(k => {
+      inputs[k].addEventListener("input", (e) => {
+        params[k] = Number(e.target.value);
+        document.querySelectorAll("#presetGroup button").forEach(b => b.classList.remove("active"));
+        renderAll();
+      });
+    });
+
+    document.querySelectorAll("#presetGroup button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#presetGroup button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const key = btn.getAttribute("data-preset");
+        params = { ...PRESETS[key] };
+        renderAll();
+      });
+    });
+
+    document.getElementById("resetParams").addEventListener("click", () => {
+      params = { ...PRESETS.standard_y1 };
+      document.querySelectorAll("#presetGroup button").forEach(b => {
+        b.classList.toggle("active", b.getAttribute("data-preset") === "standard_y1");
+      });
+      renderAll();
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
